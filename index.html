@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Davomat Tizimi</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#f0f4ff; --surface:#fff; --primary:#3b5bdb; --primary-light:#e7ecff;
+  --present:#2f9e44; --present-light:#ebfbee; --absent:#e03131; --absent-light:#fff5f5;
+  --text:#1a1a2e; --muted:#6c757d; --border:#dee2f0;
+  --shadow:0 2px 12px rgba(59,91,219,0.08); --radius:12px;
+  color-scheme:light;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1117; --surface:#1a1d2e; --primary:#748ffc; --primary-light:#1e2340;
+    --present:#51cf66; --present-light:#0d2016; --absent:#ff6b6b; --absent-light:#2a0d0d;
+    --text:#e9ecef; --muted:#868e96; --border:#2c2f45; --shadow:0 2px 12px rgba(0,0,0,0.3);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* LOGIN */
+#loginScreen{
+  display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;
+}
+.login-card{
+  background:var(--surface);border-radius:16px;padding:32px 28px;width:100%;max-width:380px;
+  box-shadow:0 8px 32px rgba(59,91,219,0.12);
+}
+.login-card h1{font-size:1.4rem;font-weight:700;margin-bottom:4px;color:var(--primary);}
+.login-card p{font-size:0.85rem;color:var(--muted);margin-bottom:24px;}
+.form-group{margin-bottom:14px;}
+.form-group label{display:block;font-size:0.82rem;font-weight:600;margin-bottom:5px;color:var(--muted);}
+.form-group input{
+  width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:8px;
+  font-size:0.9rem;font-family:inherit;background:var(--bg);color:var(--text);outline:none;
+  transition:border-color 0.15s;
+}
+.form-group input:focus{border-color:var(--primary);}
+.btn-login{
+  width:100%;padding:11px;background:var(--primary);color:#fff;border:none;border-radius:8px;
+  font-size:0.95rem;font-weight:700;cursor:pointer;font-family:inherit;margin-top:6px;
+  transition:opacity 0.15s;
+}
+.btn-login:hover{opacity:0.88;}
+.login-err{font-size:0.8rem;color:var(--absent);margin-top:6px;display:none;}
+
+/* APP */
+#appScreen{display:none;}
+header{
+  background:var(--primary);color:#fff;padding:14px 18px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+header h1{font-size:1.1rem;font-weight:700;}
+.header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.greet{font-size:0.82rem;opacity:0.9;}
+.btn-logout{
+  background:rgba(255,255,255,0.18);color:#fff;border:none;border-radius:6px;
+  padding:5px 11px;font-size:0.78rem;font-weight:600;cursor:pointer;font-family:inherit;
+}
+.btn-logout:hover{background:rgba(255,255,255,0.28);}
+
+/* KURSLAR */
+#coursesBar{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;overflow-x:auto;gap:0;
+}
+.course-tab{
+  padding:11px 16px;font-size:0.85rem;font-weight:500;cursor:pointer;
+  border:none;background:none;color:var(--muted);border-bottom:2px solid transparent;
+  white-space:nowrap;transition:color 0.15s,border-color 0.15s;font-family:inherit;
+}
+.course-tab.active{color:var(--primary);border-bottom-color:var(--primary);}
+.course-tab:hover:not(.active){color:var(--text);}
+.btn-add-course{
+  padding:8px 14px;margin:0 8px;background:var(--primary-light);color:var(--primary);
+  border:none;border-radius:7px;font-size:0.8rem;font-weight:700;cursor:pointer;
+  white-space:nowrap;font-family:inherit;flex-shrink:0;
+}
+.btn-add-course:hover{opacity:0.85;}
+
+/* INNER TABS */
+.inner-tabs{
+  display:flex;background:var(--bg);border-bottom:1px solid var(--border);overflow-x:auto;
+}
+.inner-tab{
+  padding:10px 16px;font-size:0.83rem;font-weight:500;cursor:pointer;
+  border:none;background:none;color:var(--muted);border-bottom:2px solid transparent;
+  white-space:nowrap;transition:color 0.15s,border-color 0.15s;font-family:inherit;
+}
+.inner-tab.active{color:var(--primary);border-bottom-color:var(--primary);}
+.inner-tab:hover:not(.active){color:var(--text);}
+
+.container{max-width:860px;margin:0 auto;padding:14px 14px;}
+.card{background:var(--surface);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);margin-bottom:12px;}
+.card h2{font-size:0.92rem;font-weight:600;margin-bottom:11px;}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+input[type="text"],input[type="date"],input[type="email"]{
+  flex:1;min-width:140px;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;
+  font-size:0.88rem;font-family:inherit;background:var(--bg);color:var(--text);outline:none;
+  transition:border-color 0.15s;
+}
+input:focus{border-color:var(--primary);}
+button{
+  padding:9px 15px;border-radius:8px;border:none;font-size:0.86rem;font-weight:600;
+  cursor:pointer;font-family:inherit;transition:opacity 0.15s;
+}
+.btn-primary{background:var(--primary);color:#fff;}
+.btn-primary:hover{opacity:0.88;}
+.btn-sm{font-size:0.78rem;padding:5px 10px;}
+
+.list{display:flex;flex-direction:column;gap:6px;}
+.list-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 11px;background:var(--bg);border-radius:8px;gap:8px;
+}
+.item-name{font-weight:500;font-size:0.9rem;flex:1;}
+.item-num{font-size:0.76rem;color:var(--muted);min-width:20px;}
+
+/* Delete confirm inline */
+.del-wrap{display:flex;align-items:center;gap:5px;}
+.btn-del{background:var(--absent-light);color:var(--absent);font-size:0.76rem;padding:4px 9px;border-radius:6px;border:none;cursor:pointer;font-weight:600;}
+.btn-del:hover{opacity:0.8;}
+.del-confirm{display:none;align-items:center;gap:4px;}
+.del-confirm.show{display:flex;}
+.btn-del-yes{background:var(--absent);color:#fff;font-size:0.74rem;padding:3px 8px;border-radius:5px;border:none;cursor:pointer;font-weight:700;}
+.btn-del-no{background:var(--border);color:var(--text);font-size:0.74rem;padding:3px 8px;border-radius:5px;border:none;cursor:pointer;font-weight:600;}
+
+/* Attendance */
+.att-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:7px 10px;background:var(--bg);border-radius:8px;gap:8px;flex-wrap:wrap;
+}
+.att-name{font-weight:500;flex:1;min-width:100px;font-size:0.88rem;}
+.att-btns{display:flex;gap:10px;align-items:center;}
+.att-ball-wrap{display:flex;flex-direction:column;align-items:center;gap:1px;}
+.att-btn{
+  width:28px;height:28px;min-width:28px;min-height:28px;
+  border-radius:50%;border:2px solid var(--border);
+  background:var(--bg);cursor:pointer;position:relative;overflow:hidden;
+  transition:box-shadow 0.15s,border-color 0.15s;box-shadow:0 1px 4px rgba(0,0,0,0.1);
+  padding:0;flex-shrink:0;
+}
+.att-btn::before{
+  content:'';position:absolute;top:4px;left:4px;width:7px;height:5px;
+  border-radius:50%;background:rgba(255,255,255,0.5);pointer-events:none;
+}
+.att-btn:hover{box-shadow:0 2px 8px rgba(0,0,0,0.18);}
+.att-btn.present{background:radial-gradient(circle at 38% 32%,#6ee87a,#2f9e44 60%,#1a6b2a);border-color:#2f9e44;box-shadow:0 2px 8px rgba(47,158,68,0.4);}
+.att-btn.absent{background:radial-gradient(circle at 38% 32%,#ff9a9a,#e03131 60%,#921f1f);border-color:#e03131;box-shadow:0 2px 8px rgba(224,49,49,0.4);}
+.ball-label{font-size:0.62rem;font-weight:600;color:var(--muted);line-height:1;}
+.ball-label.lbl-p{color:var(--present);}
+.ball-label.lbl-a{color:var(--absent);}
+
+.date-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:11px;}
+.date-label{font-size:0.8rem;font-weight:600;color:var(--primary);background:var(--primary-light);padding:4px 10px;border-radius:6px;}
+
+/* History */
+.hist-table{width:100%;border-collapse:collapse;font-size:0.84rem;}
+.hist-table th{text-align:left;padding:8px 10px;background:var(--bg);color:var(--muted);font-weight:600;border-bottom:1px solid var(--border);}
+.hist-table td{padding:8px 10px;border-bottom:1px solid var(--border);}
+.hist-table tr:last-child td{border-bottom:none;}
+.badge{display:inline-block;padding:2px 7px;border-radius:20px;font-size:0.73rem;font-weight:600;}
+.badge-p{background:var(--present-light);color:var(--present);}
+.badge-a{background:var(--absent-light);color:var(--absent);}
+.btn-screenshot{background:#7048e8;color:#fff;font-size:0.74rem;padding:4px 10px;border-radius:6px;border:none;cursor:pointer;font-weight:600;}
+.btn-screenshot:hover{opacity:0.88;}
+
+.empty{text-align:center;color:var(--muted);padding:22px 0;font-size:0.86rem;}
+
+/* Modal */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:100;
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+.modal-overlay.show{display:flex;}
+.modal{background:var(--surface);border-radius:14px;padding:22px;width:100%;max-width:340px;box-shadow:0 8px 30px rgba(0,0,0,0.2);}
+.modal h3{font-size:1rem;font-weight:700;margin-bottom:14px;}
+.modal input{width:100%;margin-bottom:10px;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:0.88rem;font-family:inherit;background:var(--bg);color:var(--text);outline:none;}
+.modal input:focus{border-color:var(--primary);}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:4px;}
+.btn-cancel{background:var(--bg);color:var(--muted);border:1px solid var(--border);}
+
+.toast{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+  background:var(--text);color:var(--surface);padding:9px 18px;
+  border-radius:8px;font-size:0.83rem;font-weight:500;z-index:999;
+  opacity:0;pointer-events:none;transition:opacity 0.3s;white-space:nowrap;
+}
+.toast.show{opacity:1;}
+
+#snapshotArea{position:fixed;left:-9999px;top:0;z-index:-1;background:#fff;color:#1a1a2e;font-family:'Inter',sans-serif;padding:20px;min-width:340px;}
+#snapshotArea h3{font-size:1rem;font-weight:700;margin-bottom:4px;}
+#snapshotArea .sdate{font-size:0.78rem;color:#6c757d;margin-bottom:10px;}
+#snapshotArea .ssum{display:flex;gap:14px;margin-bottom:10px;font-size:0.8rem;}
+#snapshotArea .ssum span{font-weight:700;}
+#snapshotArea table{width:100%;border-collapse:collapse;font-size:0.82rem;}
+#snapshotArea th{text-align:left;padding:7px 9px;background:#f0f4ff;color:#6c757d;font-weight:600;border-bottom:1px solid #dee2f0;}
+#snapshotArea td{padding:7px 9px;border-bottom:1px solid #dee2f0;}
+#snapshotArea .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:middle;}
+#snapshotArea .dot-p{background:radial-gradient(circle at 38% 32%,#6ee87a,#2f9e44 70%);}
+#snapshotArea .dot-a{background:radial-gradient(circle at 38% 32%,#ff9a9a,#e03131 70%);}
+#snapshotArea .sfooter{font-size:0.7rem;color:#aaa;text-align:right;margin-top:8px;}
+
+@media(max-width:500px){.container{padding:10px 8px;}.card{padding:11px;}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <h1>📋 Davomat Tizimi</h1>
+    <p>Davom etish uchun ma'lumotlaringizni kiriting</p>
+    <div class="form-group">
+      <label>Ism</label>
+      <input type="text" id="loginName" placeholder="Masalan: Aziz Karimov" />
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="loginEmail" placeholder="email@example.com" />
+    </div>
+    <button class="btn-login" onclick="doLogin()">Kirish →</button>
+    <div class="login-err" id="loginErr">Iltimos, ism va to'g'ri email kiriting.</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appScreen">
+  <header>
+    <h1>📋 Davomat Tizimi</h1>
+    <div class="header-right">
+      <span class="greet" id="greetText"></span>
+      <button class="btn-logout" onclick="doLogout()">Chiqish</button>
+    </div>
+  </header>
+
+  <!-- Kurslar paneli -->
+  <div id="coursesBar">
+    <button class="btn-add-course" onclick="showAddCourse()">＋ Kurs qo'shish</button>
+  </div>
+
+  <!-- Kurs ichki tablar -->
+  <div class="inner-tabs" id="innerTabs" style="display:none">
+    <button class="inner-tab active" onclick="showInner('davomat')">Davomat</button>
+    <button class="inner-tab" onclick="showInner('talabalar')">Talabalar</button>
+    <button class="inner-tab" onclick="showInner('tarix')">Tarix</button>
+  </div>
+
+  <!-- DAVOMAT -->
+  <div id="pane-davomat" class="container" style="display:none">
+    <div class="card">
+      <div class="date-header">
+        <div>
+          <h2 style="margin-bottom:4px">Davomat</h2>
+          <div class="date-label" id="selDateLabel"></div>
+        </div>
+        <div class="row" style="gap:6px">
+          <input type="date" id="davomatDate" onchange="renderDavomat()">
+        </div>
+      </div>
+      <div class="list" id="davomatList"></div>
+    </div>
+  </div>
+
+  <!-- TALABALAR -->
+  <div id="pane-talabalar" class="container" style="display:none">
+    <div class="card">
+      <h2>Talaba qo'shish</h2>
+      <div class="row">
+        <input type="text" id="newName" placeholder="Ism va Familiya" onkeydown="if(event.key==='Enter')addStudent()">
+        <button class="btn-primary" onclick="addStudent()">➕ Qo'shish</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Talabalar ro'yxati</h2>
+      <div class="list" id="studentList"></div>
+    </div>
+  </div>
+
+  <!-- TARIX -->
+  <div id="pane-tarix" class="container" style="display:none">
+    <div class="card">
+      <h2>Davomat tarixi</h2>
+      <div id="historyContent"></div>
+    </div>
+  </div>
+
+  <!-- Empty state -->
+  <div id="noCourse" class="container">
+    <div class="card" style="text-align:center;padding:36px 20px;">
+      <div style="font-size:2.5rem;margin-bottom:10px">📚</div>
+      <div style="font-weight:600;margin-bottom:6px">Hali kurs yo'q</div>
+      <div style="color:var(--muted);font-size:0.88rem;margin-bottom:16px">Boshlash uchun kurs qo'shing</div>
+      <button class="btn-primary" onclick="showAddCourse()">＋ Kurs qo'shish</button>
+    </div>
+  </div>
+</div>
+
+<!-- Kurs qo'shish modali -->
+<div class="modal-overlay" id="addCourseModal">
+  <div class="modal">
+    <h3>Yangi kurs qo'shish</h3>
+    <input type="text" id="courseNameInput" placeholder="Kurs nomi (masalan: Matematika 1-kurs)" onkeydown="if(event.key==='Enter')addCourse()">
+    <div class="modal-btns">
+      <button class="btn-cancel btn-sm" onclick="hideModal('addCourseModal')">Bekor</button>
+      <button class="btn-primary btn-sm" onclick="addCourse()">Qo'shish</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="snapshotArea"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+// ---- STATE ----
+let user = JSON.parse(localStorage.getItem('davUser') || 'null');
+let courses = JSON.parse(localStorage.getItem('davCourses') || '[]');
+// courses = [{id, name}]
+let activeCourseId = null;
+let innerTab = 'davomat';
+
+// ---- LOGIN ----
+function doLogin() {
+  const name  = document.getElementById('loginName').value.trim();
+  const email = document.getElementById('loginEmail').value.trim();
+  const err   = document.getElementById('loginErr');
+  if (!name || !email.match(/^[^@]+@[^@]+\.[^@]+$/)) {
+    err.style.display = 'block'; return;
+  }
+  err.style.display = 'none';
+  user = { name, email };
+  localStorage.setItem('davUser', JSON.stringify(user));
+  startApp();
+}
+
+function doLogout() {
+  localStorage.removeItem('davUser');
+  user = null;
+  document.getElementById('appScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+
+function startApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appScreen').style.display = 'block';
+  document.getElementById('greetText').textContent = 'Assalomu aleykum, ' + user.name + '!';
+  courses = JSON.parse(localStorage.getItem('davCourses') || '[]');
+  renderCourseTabs();
+  if (courses.length > 0) selectCourse(courses[0].id);
+  else showNoCourse();
+}
+
+// ---- COURSES ----
+function saveCourses() { localStorage.setItem('davCourses', JSON.stringify(courses)); }
+
+function renderCourseTabs() {
+  const bar = document.getElementById('coursesBar');
+  const addBtn = '<button class="btn-add-course" onclick="showAddCourse()">＋ Kurs qo\'shish</button>';
+  if (!courses.length) { bar.innerHTML = addBtn; return; }
+  bar.innerHTML = addBtn + courses.map(c =>
+    `<button class="course-tab ${c.id===activeCourseId?'active':''}" onclick="selectCourse('${c.id}')">${c.name}</button>`
+  ).join('');
+}
+
+function selectCourse(id) {
+  activeCourseId = id;
+  renderCourseTabs();
+  document.getElementById('noCourse').style.display = 'none';
+  document.getElementById('innerTabs').style.display = 'flex';
+  showInner(innerTab);
+}
+
+function showNoCourse() {
+  document.getElementById('noCourse').style.display = 'block';
+  document.getElementById('innerTabs').style.display = 'none';
+  ['davomat','talabalar','tarix'].forEach(p => document.getElementById('pane-'+p).style.display = 'none');
+}
+
+function showAddCourse() {
+  document.getElementById('courseNameInput').value = '';
+  document.getElementById('addCourseModal').classList.add('show');
+  setTimeout(()=>document.getElementById('courseNameInput').focus(), 50);
+}
+
+function addCourse() {
+  const name = document.getElementById('courseNameInput').value.trim();
+  if (!name) return;
+  const id = 'c_' + Date.now();
+  courses.push({ id, name });
+  saveCourses();
+  hideModal('addCourseModal');
+  renderCourseTabs();
+  selectCourse(id);
+  showToast('✅ ' + name + ' kursi qo\'shildi');
+}
+
+function hideModal(id) { document.getElementById(id).classList.remove('show'); }
+
+// ---- INNER TABS ----
+function showInner(tab) {
+  innerTab = tab;
+  ['davomat','talabalar','tarix'].forEach((t,i) => {
+    document.getElementById('pane-'+t).style.display = t===tab?'':'none';
+    document.querySelectorAll('.inner-tab')[i].classList.toggle('active', t===tab);
+  });
+  if (tab==='davomat') { initDavomatDate(); renderDavomat(); }
+  if (tab==='talabalar') renderStudentList();
+  if (tab==='tarix') renderHistory();
+}
+
+// ---- DATA HELPERS ----
+function getStudents() {
+  return JSON.parse(localStorage.getItem('students_'+activeCourseId) || '[]');
+}
+function saveStudents(arr) {
+  localStorage.setItem('students_'+activeCourseId, JSON.stringify(arr));
+}
+function getAttendance() {
+  return JSON.parse(localStorage.getItem('attendance_'+activeCourseId) || '{}');
+}
+function saveAttendance(obj) {
+  localStorage.setItem('attendance_'+activeCourseId, JSON.stringify(obj));
+}
+
+// ---- FORMAT ----
+function formatDate(d) {
+  return new Date(d+'T00:00:00').toLocaleDateString('uz-UZ',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+
+// ---- TOAST ----
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+// ---- DAVOMAT ----
+function initDavomatDate() {
+  const inp = document.getElementById('davomatDate');
+  if (!inp.value) inp.value = new Date().toISOString().split('T')[0];
+}
+
+function renderDavomat() {
+  const date = document.getElementById('davomatDate').value;
+  document.getElementById('selDateLabel').textContent = formatDate(date);
+  const el = document.getElementById('davomatList');
+  const students = getStudents();
+  if (!students.length) { el.innerHTML = '<div class="empty">Avval "Talabalar" bo\'limida talabalar qo\'shing</div>'; return; }
+  const att = getAttendance();
+  const saved = att[date] || {};
+  el.innerHTML = students.map((s,i) => {
+    const st = saved[s] || '';
+    const esc = s.replace(/'/g,"\\'");
+    return `<div class="att-row">
+      <span class="item-num">${i+1}.</span>
+      <span class="att-name">${s}</span>
+      <div class="att-btns">
+        <div class="att-ball-wrap">
+          <button class="att-btn ${st==='keldi'?'present':''}" onclick="mark('${esc}','keldi')"></button>
+          <span class="ball-label ${st==='keldi'?'lbl-p':''}">Keldi</span>
+        </div>
+        <div class="att-ball-wrap">
+          <button class="att-btn ${st==='kelmadi'?'absent':''}" onclick="mark('${esc}','kelmadi')"></button>
+          <span class="ball-label ${st==='kelmadi'?'lbl-a':''}">Kelmadi</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function mark(name, status) {
+  const date = document.getElementById('davomatDate').value;
+  const att = getAttendance();
+  if (!att[date]) att[date] = {};
+  att[date][name] = status;
+  saveAttendance(att);
+  renderDavomat();
+}
+
+function saveDavomat() {
+  const date = document.getElementById('davomatDate').value;
+  const att = getAttendance();
+  const marked = Object.keys(att[date] || {}).length;
+  if (!marked) { showToast('⚠️ Hech kim belgilanmagan!'); return; }
+  showToast(`💾 Davomat saqlandi (${marked} ta)`);
+}
+
+// ---- STUDENTS ----
+function renderStudentList() {
+  const el = document.getElementById('studentList');
+  const students = getStudents();
+  if (!students.length) { el.innerHTML = '<div class="empty">Hali talaba qo\'shilmagan</div>'; return; }
+  el.innerHTML = students.map((s,i) => {
+    const esc = s.replace(/'/g,"\\'");
+    return `<div class="list-item" id="item_${i}">
+      <span class="item-num">${i+1}.</span>
+      <span class="item-name">${s}</span>
+      <div class="del-wrap">
+        <button class="btn-del" onclick="showDelConfirm(${i})">O'chirish</button>
+        <div class="del-confirm" id="dc_${i}">
+          <span style="font-size:0.76rem;color:var(--muted)">Ishonchingiz komilmi?</span>
+          <button class="btn-del-yes" onclick="removeStudent(${i})">Ha</button>
+          <button class="btn-del-no" onclick="hideDelConfirm(${i})">Yo'q</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function showDelConfirm(i) {
+  document.querySelectorAll('.del-confirm').forEach(el => el.classList.remove('show'));
+  document.getElementById('dc_'+i).classList.add('show');
+}
+function hideDelConfirm(i) {
+  document.getElementById('dc_'+i).classList.remove('show');
+}
+
+function addStudent() {
+  const inp = document.getElementById('newName');
+  const name = inp.value.trim();
+  if (!name) return;
+  const students = getStudents();
+  if (students.includes(name)) { showToast('Bu talaba allaqachon bor!'); return; }
+  students.push(name);
+  saveStudents(students);
+  inp.value = '';
+  renderStudentList();
+  renderDavomat();
+  showToast('✅ ' + name + ' qo\'shildi');
+}
+
+function removeStudent(i) {
+  const students = getStudents();
+  const name = students[i];
+  students.splice(i, 1);
+  saveStudents(students);
+  // remove from attendance
+  const att = getAttendance();
+  Object.keys(att).forEach(d => { delete att[d][name]; });
+  saveAttendance(att);
+  renderStudentList();
+  renderDavomat();
+  showToast('🗑️ ' + name + ' o\'chirildi');
+}
+
+// ---- HISTORY ----
+function renderHistory() {
+  const el = document.getElementById('historyContent');
+  const att = getAttendance();
+  const dates = Object.keys(att).sort().reverse();
+  if (!dates.length) { el.innerHTML = '<div class="empty">Hali davomat kiritilmagan</div>'; return; }
+  el.innerHTML = dates.map(date => {
+    const rec = att[date];
+    const names = Object.keys(rec);
+    const keldi   = names.filter(n=>rec[n]==='keldi').length;
+    const kelmadi = names.filter(n=>rec[n]==='kelmadi').length;
+    return `<div style="margin-bottom:18px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;flex-wrap:wrap;gap:6px">
+        <span style="font-weight:600;font-size:0.9rem">${formatDate(date)}</span>
+        <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+          <span class="badge badge-p">🟢 ${keldi}</span>
+          <span class="badge badge-a">🔴 ${kelmadi}</span>
+          <button class="btn-screenshot" onclick="saveImage('${date}')">📷 Rasmga saqlash</button>
+          <button onclick="deleteDay('${date}')" style="background:var(--absent-light);color:var(--absent);border:none;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:0.74rem;font-weight:600">O'chirish</button>
+        </div>
+      </div>
+      <table class="hist-table">
+        <thead><tr><th>#</th><th>Ism Familiya</th><th>Holat</th></tr></thead>
+        <tbody>${names.map((n,i)=>`<tr>
+          <td style="color:var(--muted)">${i+1}</td><td>${n}</td>
+          <td><span class="badge ${rec[n]==='keldi'?'badge-p':'badge-a'}">${rec[n]==='keldi'?'🟢 Keldi':'🔴 Kelmadi'}</span></td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+  }).join('<hr style="border:none;border-top:1px solid var(--border);margin:12px 0">');
+}
+
+function deleteDay(date) {
+  const att = getAttendance();
+  delete att[date];
+  saveAttendance(att);
+  renderHistory();
+  showToast('🗑️ O\'chirildi');
+}
+
+// ---- SCREENSHOT ----
+function saveImage(date) {
+  const att = getAttendance();
+  const rec = att[date]; if(!rec) return;
+  const names = Object.keys(rec);
+  const keldi   = names.filter(n=>rec[n]==='keldi').length;
+  const kelmadi = names.filter(n=>rec[n]==='kelmadi').length;
+  const courseName = (courses.find(c=>c.id===activeCourseId)||{}).name || '';
+  const snap = document.getElementById('snapshotArea');
+  snap.innerHTML = `
+    <h3>📋 Davomat — ${courseName}</h3>
+    <div class="sdate">${formatDate(date)}</div>
+    <div class="ssum">
+      <div>Keldi: <span style="color:#2f9e44">${keldi}</span></div>
+      <div>Kelmadi: <span style="color:#e03131">${kelmadi}</span></div>
+      <div>Jami: <span>${names.length}</span></div>
+    </div>
+    <table>
+      <thead><tr><th>#</th><th>Ism Familiya</th><th>Holat</th></tr></thead>
+      <tbody>${names.map((n,i)=>`<tr>
+        <td style="color:#6c757d">${i+1}</td><td>${n}</td>
+        <td><span class="dot ${rec[n]==='keldi'?'dot-p':'dot-a'}"></span>${rec[n]==='keldi'?'Keldi':'Kelmadi'}</td>
+      </tr>`).join('')}</tbody>
+    </table>
+    <div class="sfooter">${user?user.email:''} • ${new Date().toLocaleString('uz-UZ')}</div>`;
+  showToast('📷 Rasm tayyorlanmoqda...');
+  html2canvas(snap, {backgroundColor:'#ffffff',scale:2}).then(canvas=>{
+    const dataUrl = canvas.toDataURL('image/png');
+    // Try download link first
+    try {
+      const a = document.createElement('a');
+      a.download = 'davomat-'+date+'.png';
+      a.href = dataUrl;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch(e) {}
+    // Also open in new tab (works in Telegram Mini App)
+    const img = window.open('','_blank');
+    if(img) {
+      img.document.write('<html><head><title>Davomat '+date+'</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#111;display:flex;align-items:center;justify-content:center;min-height:100vh;}img{max-width:100%;border-radius:8px;}p{color:#aaa;text-align:center;font-family:sans-serif;font-size:13px;margin-top:10px;}</style></head><body><div><img src="'+dataUrl+'" /><p>Rasmni bosib ushlab saqlang 👆</p></div></body></html>');
+      img.document.close();
+    }
+    showToast('✅ Rasmni bosib ushlab saqlang!');
+  }).catch(()=>showToast('❌ Xatolik yuz berdi'));
+}
+
+// ---- INIT ----
+if (user) startApp();
+</script>
+</body>
+</html>
